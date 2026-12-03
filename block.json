@@ -1,7 +1,7 @@
 {
   "name": "Image Studio",
   "icon": "sparkles",
-  "description": "Create and edit images with connected tools, project looks, references and a saved gallery.",
+  "description": "Plan image briefs, organise references and import or export images in your project gallery.",
   "duet": 1,
   "widget": true
 }
