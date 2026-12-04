@@ -1,4 +1,4 @@
-# sparkles Image Studio
+# sparkles Pixel & Light
 
 Plan image briefs, organise references and import or export images in your project gallery.
 
