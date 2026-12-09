@@ -672,6 +672,44 @@ dialog :is(button,select,input,textarea,summary):focus-visible,
 .main[data-startup="failed"] .startup-indicator{display:none}
 .startup-panel #retryStartup{margin-top:16px}
 .main[data-view="tools"] > .body{padding-block-end:16px}
+.first-run-stage{min-height:94px}
+.first-run{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;
+ align-items:start;margin-bottom:16px
+}
+.first-run h2{margin:0 0 5px}
+.first-run p,.moon-setup-list{margin:0}
+.first-run [data-moon-destination]{margin-block-start:6px;overflow-wrap:anywhere}
+.first-run .first-run-actions{
+ display:grid;grid-auto-flow:column;grid-auto-columns:1fr;
+ align-self:center;align-items:stretch;gap:var(--control-gap)
+}
+.main .first-run-actions button{min-height:44px}
+.main :is(.studio-navigation,.studio-header-actions,.project-tabs) button[aria-current="page"]{box-shadow:none}
+.first-run-moon{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.first-run-moon button{min-height:44px}
+.first-run[data-first-image-step],.first-image-guide{border-color:var(--accent)}
+.first-image-guide{margin-block:0 var(--section-gap)}
+.first-image-guide h2{margin:0 0 6px;font-size:1.15rem}
+.first-image-guide p{margin:0 0 12px}
+.first-image-guide-actions{display:flex;flex-wrap:wrap;gap:var(--control-gap)}
+.first-image-guide-actions button{min-height:44px}
+.first-image-help{display:flex;flex-wrap:wrap;gap:var(--control-gap)}
+.moon-setup-list{padding-inline-start:1.4em;display:grid;gap:8px}
+#moonDestinationHeading{scroll-margin-block-start:14px}
+@media(max-width:650px){
+ .first-run{grid-template-columns:minmax(0,1fr);gap:12px}
+ .first-run .first-run-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .first-run-stage{min-height:76px}
+ .projects-heading.first-run-heading{
+  grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title actions" "greeting greeting";align-items:center
+ }
+ .first-run-heading .projects-actions{margin-top:0}
+}
+@media(max-width:360px){
+ .first-run .first-run-actions{grid-auto-flow:row;grid-template-columns:minmax(0,1fr)}
+ .first-image-guide-actions{display:grid;grid-template-columns:minmax(0,1fr)}
+}
 @media(max-width:650px){
  .main #showGuide{width:100%}
 }
@@ -695,7 +733,7 @@ dialog :is(button,select,input,textarea,summary):focus-visible,
 <dialog id="manageDialog" aria-labelledby="manageTitle"><div class="dialog-head"><h2 id="manageTitle"></h2></div><div class="dialog-body"><p id="manageScope"></p><p id="manageStatus" role="status"></p><div class="row wrap manage-actions"><button type="button" id="manageCancel" autofocus>Cancel</button><button type="button" id="manageConfirm" disabled>Confirm</button></div></div></dialog>
 <script>
 'use strict';
-const APP='Pixel & Light', BUILD='2026-12-04-pixel-and-light-v43';
+const APP='Pixel & Light', BUILD='2026-12-04-pixel-and-light-v45';
 const icons={create:'<path d="m12 3 2.3 6.7L21 12l-6.7 2.3L12 21l-2.3-6.7L3 12l6.7-2.3Z"/>',library:'<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1"/><path d="m3 17 6-6 4 4 3-3 5 5"/>',projects:'<path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',tools:'<path d="m14 5 5 5M4 20l7-7M17 3l4 4-7 7-4-4Z"/>',queue:'<path d="M5 6h14M5 12h14M5 18h8"/><circle cx="18" cy="18" r="3"/>'};
 const I=k=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(icons[k]||icons.create)+'</svg>';
 const STYLES=[['Photo','Photorealistic, natural detail','linear-gradient(130deg,#768d80,#c5b991)'],['Cinematic','Cinematic still, atmospheric lighting','linear-gradient(130deg,#273c52,#d18867)'],['Cartoon','Expressive cartoon illustration','linear-gradient(130deg,#ad84c5,#eca082)'],['Retro','Retro print poster, nostalgic palette','linear-gradient(130deg,#b26747,#dac483)'],['Sketch','Hand-drawn pencil sketch','repeating-linear-gradient(110deg,#777877 0 2px,#a7a69d 2px 4px)'],['Watercolour','Watercolour, natural pigment texture','linear-gradient(120deg,#82a6a1,#c4a1b9)'],['Oil painting','Painterly oil painting, visible brushwork','linear-gradient(130deg,#736f42,#b58762)'],['Anime','Anime illustration','linear-gradient(130deg,#8d9cc9,#dcadaf)'],['Comic','Graphic comic-book illustration','linear-gradient(130deg,#b7a64b,#77485f)'],['Pixel art','Carefully composed pixel art','repeating-conic-gradient(#8b91b9 0 25%,#574d78 0 50%) 0/12px 12px'],['3D','Stylised 3D render','linear-gradient(130deg,#828da9,#bcc9d5)'],['Custom','Follow my custom style description','linear-gradient(130deg,#4d4a5a,#918099)']];
@@ -1047,6 +1085,12 @@ async function openSavedProject(id){
   await flushDraft({includeDraft:false});
  }finally{changingWorkspace=false}
 }
+async function openMoonSetup(){
+ await go('tools');
+ const heading=$('#moonDestinationHeading');
+ heading?.scrollIntoView({block:'start'});
+ heading?.focus({preventScroll:true});
+}
 function renderNav(){
  const tabs=[['projects','Projects'],['library','Library']];
  if(S.view==='tools')$('#showSettings').setAttribute?.('aria-current','page');
@@ -1103,7 +1147,8 @@ function renderCreate(){
  const opened=getProjectPlace().sections||['imageSettings','ideaChoices'],d=S.draft;
  const editSource=d.baseAssetId?S.assets.find(a=>a.id===d.baseAssetId&&a.projectId===S.projectId):null;
  const open=id=>opened.includes(id)?' open':'';
- $('#view').innerHTML=projectHeader('create')+projectStatusPanel()+
+ if(firstImageGuide&&!firstImageGuide.projectId)firstImageGuide.projectId=S.projectId;
+ $('#view').innerHTML=projectHeader('create')+firstImageDraftGuide()+projectStatusPanel()+
  '<div class="workspace-grid"><section class="panel composer"><h2>Image brief</h2>'+
  '<div class="field capture-prompt"><label for="prompt">Prompt</label><textarea id="prompt" data-field="prompt" maxlength="8000" placeholder="What do you want to make?">'+esc(d.prompt)+'</textarea><div id="promptSuggestion" aria-live="polite"></div></div><details id="ideaChoices" class="detail-group"'+open('ideaChoices')+'><summary>Ideas and suggested looks</summary><div class="idea-feedback"><p id="ideaFeedback" tabindex="-1" role="status"></p><button type="button" id="ideaJump" data-action="view-prompt" hidden>View prompt</button></div><div id="promptIdeas"></div></details>'+
  '<details class="detail-group" id="referencesPanel"'+open('referencesPanel')+'><summary>References &amp; notes <span class="help" id="referencesSummary">'+d.refs.length+' reference'+(d.refs.length===1?'':'s')+'</span></summary>'+
@@ -1124,7 +1169,7 @@ function renderCreate(){
  '<div class="draft-action-controls"><button class="primary" type="button" id="generateImage" data-action="generate-image" aria-describedby="generateHint">Generate</button>'+
  '<button type="button" data-action="save-idea">Save draft</button>'+
  '<button type="button" id="reviewBrief" data-action="review-brief" aria-describedby="briefHint">Improve brief</button></div>'+
- '<p id="generateHint" class="help"></p>'+
+ '<p id="generateHint" class="help" role="status" tabindex="-1"></p>'+
  '<p id="briefHint" class="help" aria-live="polite"></p><p id="saveStatus" role="status">'+(dirty?'Saving draft…':'')+'</p></footer>'+
  '<aside><div class="workspace-art">'+ENTRY_ART+'</div><section class="panel"><h2>Project results</h2><div id="recent" class="recent"></div><button type="button" class="quiet small" data-view="results">All results</button></section></aside></div>';
 
@@ -1142,7 +1187,7 @@ async function loadImage(a,selector){
  if(src&&$(selector)===el)el.src=src;
 }
 function loadRecent(){const arr=myAssets().filter(a=>!a.archived).slice(-3).reverse();const el=$('#recent');if(!el)return;el.innerHTML=arr.length?arr.map(a=>'<button data-asset="'+esc(a.id)+'"><img id="recent-'+esc(a.id)+'" alt="'+esc(a.title)+'"><p>'+esc(a.title)+'</p></button>').join(''):'<p class="help">No images in this project yet.</p>';arr.forEach(a=>loadImage(a,'#recent-'+CSS.escape(a.id)))}
-function renderLibrary(){const scoped=S.view==='results';const activeIds=new Set(activeProjects().map(p=>p.id));let arr=S.assets.filter(a=>!a.archived&&(!scoped||!hostedEntries().some(x=>requestKind(x)===JOB_KIND&&x.assetId===a.id&&x.projectId===S.projectId))&&activeIds.has(a.projectId)&&((!scoped&&S.filter==='all-projects')||a.projectId===S.projectId));if(!scoped&&S.filter==='favourites')arr=arr.filter(a=>a.favourite);if(!scoped&&S.query)arr=arr.filter(a=>(a.title+' '+(a.prompt||'')).toLowerCase().includes(S.query.toLowerCase()));arr=arr.slice().reverse();$('#view').innerHTML=(scoped?projectHeader('results')+projectStatusPanel()+hostedResults()+'<div class="toolbar results-toolbar"><button type="button" class="primary" data-action="import-image">Import image</button><button data-action="compare">Compare images</button><button data-view="library">Open Library</button></div>':heading('','Library','Browse saved images across projects.')+'<div class="toolbar"><input id="search" class="input" placeholder="Find an image…" value="'+esc(S.query)+'"><select id="filter" aria-label="Library filter"><option value="all" '+(S.filter==='all'?'selected':'')+'>This project</option><option value="all-projects" '+(S.filter==='all-projects'?'selected':'')+'>All projects</option><option value="favourites" '+(S.filter==='favourites'?'selected':'')+'>Favourites</option></select><button data-action="compare">Compare images</button></div>')+'<div class="gallery">'+(arr.length?arr.map(a=>'<article class="art-card"><button class="art-image" data-asset="'+esc(a.id)+'" aria-label="View '+esc(String(a.title||'').trim()||'saved image')+'"><img loading="lazy" decoding="async" id="gallery-'+esc(a.id)+'" alt="'+esc(a.title)+'"></button><div class="art-meta"><strong class="art-title">'+esc(String(a.title||'').trim())+'</strong><div class="art-details"><span class="help">'+esc(a.style||'Custom')+' · '+esc(a.ratio||'Original')+'</span><button class="quiet small" data-favourite="'+esc(a.id)+'" aria-label="'+(a.favourite?'Unfavourite':'Favourite')+'">'+(a.favourite?'★':'☆')+'</button></div><button class="small full" data-save-image="'+esc(a.id)+'">Export image</button></div></article>').join(''):scoped&&hostedEntries().some(x=>x.projectId===S.projectId&&requestKind(x)===JOB_KIND)?'':'<div class="empty-list">'+I('library')+'<p style="margin-top:12px">Your saved images will live here.</p>'+(scoped?'':'<button data-view="projects">Go to Projects</button>')+'</div>')+'</div>';arr.forEach(a=>loadImage(a,'#gallery-'+CSS.escape(a.id)));if(scoped){
+function renderLibrary(){const scoped=S.view==='results';const activeIds=new Set(activeProjects().map(p=>p.id));let arr=S.assets.filter(a=>!a.archived&&(!scoped||!hostedEntries().some(x=>requestKind(x)===JOB_KIND&&x.assetId===a.id&&x.projectId===S.projectId))&&activeIds.has(a.projectId)&&((!scoped&&S.filter==='all-projects')||a.projectId===S.projectId));if(!scoped&&S.filter==='favourites')arr=arr.filter(a=>a.favourite);if(!scoped&&S.query)arr=arr.filter(a=>(a.title+' '+(a.prompt||'')).toLowerCase().includes(S.query.toLowerCase()));arr=arr.slice().reverse();$('#view').innerHTML=(scoped?projectHeader('results')+firstImageResultsGuide()+projectStatusPanel()+hostedResults()+'<div class="toolbar results-toolbar"><button type="button" class="primary" data-action="import-image">Import image</button><button data-action="compare">Compare images</button><button data-view="library">Open Library</button></div>':heading('','Library','Browse saved images across projects.')+'<div class="toolbar"><input id="search" class="input" placeholder="Find an image…" value="'+esc(S.query)+'"><select id="filter" aria-label="Library filter"><option value="all" '+(S.filter==='all'?'selected':'')+'>This project</option><option value="all-projects" '+(S.filter==='all-projects'?'selected':'')+'>All projects</option><option value="favourites" '+(S.filter==='favourites'?'selected':'')+'>Favourites</option></select><button data-action="compare">Compare images</button></div>')+'<div class="gallery">'+(arr.length?arr.map(a=>'<article class="art-card"><button class="art-image" data-asset="'+esc(a.id)+'" aria-label="View '+esc(String(a.title||'').trim()||'saved image')+'"><img loading="lazy" decoding="async" id="gallery-'+esc(a.id)+'" alt="'+esc(a.title)+'"></button><div class="art-meta"><strong class="art-title">'+esc(String(a.title||'').trim())+'</strong><div class="art-details"><span class="help">'+esc(a.style||'Custom')+' · '+esc(a.ratio||'Original')+'</span><button class="quiet small" data-favourite="'+esc(a.id)+'" aria-label="'+(a.favourite?'Unfavourite':'Favourite')+'">'+(a.favourite?'★':'☆')+'</button></div><button class="small full" data-save-image="'+esc(a.id)+'">Export image</button></div></article>').join(''):scoped&&hostedEntries().some(x=>x.projectId===S.projectId&&requestKind(x)===JOB_KIND)?'':'<div class="empty-list">'+I('library')+'<p style="margin-top:12px">Your saved images will live here.</p>'+(scoped?'':'<button data-view="projects">Go to Projects</button>')+'</div>')+'</div>';arr.forEach(a=>loadImage(a,'#gallery-'+CSS.escape(a.id)));if(scoped){
  hostedEntries().filter(x=>x.projectId===S.projectId&&x.assetId).forEach(x=>{
   const asset=S.assets.find(a=>a.id===x.assetId);
   if(asset)loadImage(asset,'#hosted-preview-'+CSS.escape(asset.id));
@@ -1182,28 +1227,89 @@ function projectsGreeting(now=new Date()){
  const greeting=hour<12?'Good morning':hour<18?'Good afternoon':'Good evening';
  return greeting+(name?', '+name:'')+'. What are we creating today?';
 }
+let firstImageGuide=null;
+const FIRST_IMAGE_EXAMPLE='A small lamp on a wooden table, with warm light and soft shadows.';
+const guideActiveHere=()=>firstImageGuide?.projectId===S.projectId;
+function closeFirstImageGuide(){
+ if(S.view==='create')collect();
+ firstImageGuide=null;
+ render();
+ $(S.view==='projects'?'#projectsHeading':'#projectHeading')?.focus({preventScroll:true});
+}
+async function replayFirstImageGuide(){
+ firstImageGuide={};
+ await go('projects');
+ $('#firstRunTitle')?.scrollIntoView({block:'nearest'});
+ $('#firstRunTitle')?.focus({preventScroll:true});
+}
+function useFirstImageExample(){
+ const prompt=$('#prompt');
+ if(!prompt||prompt.value.trim())return;
+ prompt.value=FIRST_IMAGE_EXAMPLE;
+ prompt.dispatchEvent(new Event('input',{bubbles:true}));
+ prompt.focus();
+}
+function findFirstImageGenerate(){
+ const button=$('#generateImage');
+ button?.scrollIntoView({block:'center'});
+ (button?.disabled?$('#generateHint'):button)?.focus({preventScroll:true});
+}
+function firstImageDraftGuide(){
+ if(!guideActiveHere())return '';
+ return '<section class="panel first-image-guide" data-first-image-step="prompt" aria-labelledby="firstImageDraftTitle">'+
+  '<h2 id="firstImageDraftTitle">Step 2 of 3 · Describe your image</h2>'+
+  '<p>Write a short prompt below. When it says what you want, choose <strong>Generate</strong> to send it to your Moon.</p>'+
+  '<div class="first-image-guide-actions"><button type="button" data-action="first-image-example"'+(S.draft.prompt.trim()?' disabled':'')+'>Use example prompt</button>'+
+  '<button type="button" class="primary" data-action="first-image-generate">Find Generate</button>'+
+  '<button type="button" data-action="first-image-skip">Skip guide</button></div></section>';
+}
+function firstImageResultsGuide(){
+ if(!guideActiveHere()||!firstImageGuide.requestId)return '';
+ const entry=hostedEntries().find(job=>job.id===firstImageGuide.requestId&&job.projectId===S.projectId);
+ const asset=entry?.state==='done'&&S.assets.find(a=>a.id===entry.assetId&&a.projectId===S.projectId&&!a.archived);
+ const message=asset?'Your image is ready below. Choose <strong>View image</strong>, then <strong>Export image</strong> to save it.':
+  entry&&['failed','cancelled','refused','unavailable','misrouted','unconfirmed'].includes(entry.state)
+   ?'Check the request status below. If you need to try again, return to <strong>Draft</strong>.':
+   'Your request status is below. Confirm in Orbit if asked, then watch here for the finished image.';
+ return '<section class="panel first-image-guide" data-first-image-step="results" aria-labelledby="firstImageResultsTitle">'+
+  '<h2 id="firstImageResultsTitle">Step 3 of 3 · Follow your result</h2><p role="status">'+message+'</p>'+
+  '<button type="button" data-action="first-image-skip">'+(asset?'Finish guide':'Skip guide')+'</button></section>';
+}
+function renderFirstRun(current,guided){
+ return '<section class="panel first-run" aria-labelledby="firstRunTitle"'+(guided?' data-first-image-step="moon"':'')+'>'+
+  '<div><h2 id="firstRunTitle" tabindex="-1">'+(guided?'Step 1 of 3 · Choose your Moon':'Make your first image')+'</h2>'+
+  '<p>'+(guided?'To choose a different Moon, use <strong>Jobs go to</strong> if it appears above the app.':'Write a prompt in Personal studio, choose <strong>Generate</strong>, then follow the request in <strong>Results</strong>.')+'</p>'+
+  '<p class="help" role="status" data-moon-destination>Checking your Moon in Orbit…</p></div>'+
+  '<div class="first-run-actions">'+(current?'<button type="button" class="primary" data-view="create">Start an image</button>':'')+
+  '<button type="button" data-action="new-project">New project</button></div>'+
+  '<div class="first-run-moon"><button type="button" class="small" data-action="moon-setup">Moon setup</button>'+
+  (guided?'<button type="button" class="small" data-action="first-image-skip">Skip guide</button>':'')+'</div></section>';
+}
 function renderProjects(){
  const current=project(),key=esc(current?.id||'');
  const blankDefault=current?.id==='personal'&&current.name==='Personal studio'&&!current.profile
   &&activeProjects().length===1&&!CACHE.draft_personal
-  &&!S.assets.some(a=>a.projectId===current.id)&&!S.jobs.some(j=>j.projectId===current.id);
+  &&!S.assets.some(a=>a.projectId===current.id)&&!S.jobs.some(j=>j.projectId===current.id)
+  &&!hostedEntries().some(r=>r.projectId===current.id);
  const ready=current&&generationState(current.id).ready;
  const readyButton=ready?viewImageButton(ready.image,'View image',false)+' ':'';
- $('#view').innerHTML='<section class="studio-stage entry-art">'+ENTRY_ART+'<div class="stage-copy"><h1>Pixel &amp; Light</h1></div></section>'+
- '<div class="projects-heading"><h2 id="projectsHeading" class="projects-title" tabindex="-1">Projects</h2>'+
+ const guided=!!firstImageGuide, firstRun=blankDefault||guided;
+ $('#view').innerHTML='<section class="studio-stage entry-art'+(firstRun?' first-run-stage':'')+'">'+ENTRY_ART+'<div class="stage-copy"><h1>Pixel &amp; Light</h1></div></section>'+
+ '<div class="projects-heading'+(firstRun?' first-run-heading':'')+'"><h2 id="projectsHeading" class="projects-title" tabindex="-1">Projects</h2>'+
  '<p class="projects-greeting" id="projectsGreeting">'+esc(projectsGreeting())+'</p>'+
- '<div class="projects-actions"><button type="button" class="small" data-view="archived">Archived</button>'+(current?'<button type="button" class="primary small" data-action="new-project">New project</button>':'')+'</div></div>'+
- (blankDefault?'<section class="panel continue-card"><div class="continue-copy"><h2>Start with an idea</h2><p class="project-state">Open a blank draft in Personal studio.</p></div><button type="button" class="primary" data-open-project="'+key+'">Start an image</button></section>':current?'<section class="panel continue-card"><div class="continue-copy"><h2>'+esc(current.name)+'</h2><p class="project-state">'+esc(projectState(current.id))+' · Resume '+esc(resumeLabel(current.id))+'</p></div><div class="row wrap continue-actions"><button type="button" class="primary" data-open-project="'+key+'">Continue project</button>'+readyButton+'</div><div class="project-updates" aria-label="Updates for this project" aria-live="polite" data-project-updates="'+key+'"></div></section>':'')+
- (!current?'<section class="panel continue-card"><div><h2>Start a new project</h2></div><button type="button" class="primary" data-action="new-project">New project</button></section>':'')+
+ '<div class="projects-actions"><button type="button" class="small" data-view="archived">Archived</button>'+(current&&!firstRun?'<button type="button" class="primary small" data-action="new-project">New project</button>':'')+'</div></div>'+
+ (firstRun?renderFirstRun(current,guided):current?'<section class="panel continue-card"><div class="continue-copy"><h2>'+esc(current.name)+'</h2><p class="project-state">'+esc(projectState(current.id))+' · Resume '+esc(resumeLabel(current.id))+'</p></div><div class="row wrap continue-actions"><button type="button" class="primary" data-open-project="'+key+'">Continue project</button>'+readyButton+'</div><div class="project-updates" aria-label="Updates for this project" aria-live="polite" data-project-updates="'+key+'"></div></section>':'')+
+ (!current&&!firstRun?'<section class="panel continue-card"><div><h2>Start a new project</h2></div><button type="button" class="primary" data-action="new-project">New project</button></section>':'')+
  '<div class="project-grid project-index">'+activeProjects().filter(p=>!blankDefault||p.id!==current.id).map(p=>{
   const draft=savedIdea(p.id),reference=ideaReference(draft),id=esc(p.id);
   const ready=generationState(p.id).ready;
   return '<article class="project-card"><div class="project-card-content">'+(reference?'<img class="project-cover" alt="" src="'+esc(reference.src)+'">':'')+'<h2>'+esc(p.name)+'</h2><p class="project-state">'+esc(projectState(p.id))+'</p>'+
   (draft?.prompt?'<p class="help project-summary">'+esc(draft.prompt.slice(0,110))+'</p>':'')+
-  (p.id!==current?.id?'<div class="project-updates" aria-label="Project updates" aria-live="polite" data-project-updates="'+id+'"></div>':'')+
+   (p.id!==current?.id||guided?'<div class="project-updates" aria-label="Project updates" aria-live="polite" data-project-updates="'+id+'"></div>':'')+
   (ready&&p.id!==current?.id?'<div class="project-optional-action">'+viewImageButton(ready.image)+'</div>':'')+
   '</div><div class="project-card-actions"><button type="button" class="small" data-open-project="'+id+'">Open project</button><button type="button" class="quiet small" data-rename-project="'+id+'">Rename</button>'+manageButton('archive',p.id,'Archive project')+manageButton('project',p.id,'Delete project')+'</div></article>';
  }).join('')+'</div>';
+ if(firstRun)void refreshDestination();
 }
 function renderArchived(){
  const archived=S.projects.filter(p=>p.archivedAt);
@@ -1244,12 +1350,16 @@ function renderQueue(){
 }
 function renderTools(){
  $('#view').innerHTML='<div class="heading"><h1 id="settingsHeading" tabindex="-1">Settings &amp; Help</h1><button type="button" data-view="projects">Back to Projects</button></div>'+
-  '<section class="tool-card" aria-label="Help">'+
-  '<button id="showGuide" type="button" data-action="guide" aria-haspopup="dialog" aria-controls="modal">How to use Pixel &amp; Light</button></section>'+
-  '<section class="tool-card" aria-labelledby="moonDestinationHeading"><h2 id="moonDestinationHeading">Moon destination</h2>'+
-  '<p id="moonDestination" role="status">Checking Orbit’s job destination…</p>'+
-  '<p>My main Moon is the default. To choose another Moon, use <strong>Jobs go to</strong> in Orbit’s Pixel & Light header, above this app. Then choose Refresh destination.</p>'+
-  '<p class="help">Orbit only shows Jobs go to when there is another Moon to choose. Orbit tries your chosen Moon first. If that Moon is no longer available, Orbit can use your main Moon.</p>'+
+  '<section class="tool-card first-image-help" aria-label="Help">'+
+  '<button id="showGuide" type="button" data-action="guide" aria-haspopup="dialog" aria-controls="modal">How to use Pixel &amp; Light</button>'+
+  '<button type="button" data-action="first-image-replay">Replay first-image guide</button></section>'+
+  '<section class="tool-card" aria-labelledby="moonDestinationHeading"><h2 id="moonDestinationHeading" tabindex="-1">Moon setup</h2>'+
+  '<p id="moonDestination" data-moon-destination role="status">Checking your Moon in Orbit…</p>'+
+  '<ol class="moon-setup-list">'+
+  '<li><strong>Use a Moon with image tools.</strong> Your main Moon is the default. If it can make images, you can start right away.</li>'+
+  '<li><strong>Create a Moon if you want a dedicated one.</strong> In Orbit on Mac, open the <strong>+</strong> beside <strong>Moons</strong>, choose <strong>New Moon</strong>, name it and choose <strong>Make it</strong>. Send a first message in its chat to start it. Ask if it can generate images.</li>'+
+  '<li><strong>Choose where jobs go.</strong> Reopen Pixel &amp; Light and use <strong>Jobs go to</strong> in Orbit’s header above the app. The menu appears when there is another eligible Moon. Select <strong>Refresh destination</strong> below to check. If your selected Moon is removed, Orbit uses your main Moon when available.</li>'+
+  '</ol>'+
   '<button type="button" data-action="refresh-destination">Refresh destination</button></section>'+
   '<section class="tool-card"><h2>Personalisation</h2><form class="greeting-settings-form" id="greetingNameForm">'+
   '<label for="greetingName">Preferred name (optional)</label><input type="text" class="input" id="greetingName" autocomplete="given-name" maxlength="120" enterkeyhint="done" value="'+esc(preferredGreetingName(CACHE[GREETING_NAME_KEY]))+'">'+
@@ -1312,7 +1422,7 @@ $('#modal').addEventListener('close',()=>{
 $('#closeModal').onclick=()=>$('#modal').close();$('#modal').addEventListener('click',e=>{if(e.target===$('#modal'))$('#modal').close()});$('#mobileProject').onchange=async e=>{try{await openSavedProject(e.target.value)}catch(error){noticeError(error)}};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;try{if(b.dataset.view)await go(b.dataset.view);if(b.dataset.resultProject){await switchProject(b.dataset.resultProject);await go('library')}if(b.dataset.project)await openSavedProject(b.dataset.project);if(b.dataset.openProject)await openSavedProject(b.dataset.openProject);if(b.dataset.style)chooseLook(b.dataset.style);if(b.dataset.ratio){collect();S.draft.ratio=b.dataset.ratio;const summary=$('#imageSettingsSummary');if(summary)summary.textContent=S.draft.ratio+' · '+S.draft.style;$$('[data-ratio]').forEach(el=>{const selected=el.dataset.ratio===S.draft.ratio;el.classList.toggle('chosen',selected);el.setAttribute('aria-pressed',String(selected))});stageSave()}if(b.dataset.idea){S.draft.prompt=b.dataset.idea;$('#prompt').value=S.draft.prompt;stageSave();$('#prompt').focus()}if(b.dataset.refOrder)moveReference(b.dataset.refId,+b.dataset.refOrder);if(b.dataset.removeRef){collect();S.draft.refs=S.draft.refs.filter(r=>r.id!==b.dataset.removeRef);renderRefs();stageSave()}if(b.dataset.asset)await openAsset(b.dataset.asset);if(b.dataset.favourite){await changeAsset(b.dataset.favourite,a=>{a.favourite=!a.favourite});renderLibrary();bindView()}if(b.dataset.renameProject)projectDialog(b.dataset.renameProject);if(b.dataset.viewReview)await viewHostedReview(b.dataset.viewReview,b);if(b.dataset.dismissReview)await dismissHostedReview(b.dataset.dismissReview).catch(showReviewError);if(b.dataset.applyReview)await applyHostedReview(b.dataset.applyReview).catch(showReviewError);if(b.dataset.action)await action(b.dataset.action,b)}catch(err){noticeError(err)}});
 document.addEventListener('change',e=>{if(e.target.dataset.role){const r=S.draft.refs.find(x=>x.id===e.target.dataset.role);if(r){r.role=e.target.value;stageSave()}}});
-async function action(name,origin){if(name==='guide')return openGuide(origin);if(name==='apply-suggestion')return applyPromptSuggestion();if(name==='save-idea')return saveIdea();if(name==='view-prompt')return jumpToPrompt();if(name==='refresh-destination')return refreshDestination();if(name==='generate-image')return submitStudioJob(JOB_KIND);if(name==='import-image')return chooseResultImage(origin);if(name==='review-brief')return openBriefReview(origin);if(name==='check-generation-status')return checkGenerationStatus();if(name==='changelog')return openChangelog(origin);if(name==='new-project')openNewProject(origin);if(name==='save-profile'){collect();await flushDraft();await saveProfile();toast('Project look saved.')}if(name==='apply-profile'){if(!project().profile)return toast('Save a project look first');collect();S.draft={...S.draft,...structuredClone(project().profile)};await flushDraft();renderCreate();bindView();toast('Project look applied')}if(name==='save-preset'){collect();openModal('Save a preset','<form class="dialog-form" id="presetForm"><label for="presetName">Preset name</label><input class="input" id="presetName" maxlength="70" required enterkeyhint="done" placeholder="Warm editorial portraits"><button class="primary" id="savePreset">Save preset</button></form>');$('#presetName').focus();$('#presetForm').onsubmit=async e=>{e.preventDefault();try{const name=$('#presetName').value.trim();if(!name)return;await savePreset(name);$('#modal').close();toast('Preset saved')}catch(e){noticeError(e)}}}if(name==='presets'){openModal('Your presets',S.presets.length?S.presets.map(p=>'<button class="full" style="margin-bottom:8px" data-preset="'+esc(p.id)+'">'+esc(p.name)+'</button>').join(''):'<p class="muted">Save a preset from Fine-tune to use it again here.</p>');$$('[data-preset]').forEach(b=>b.onclick=async()=>{collect();S.draft={...S.draft,...structuredClone(S.presets.find(p=>p.id===b.dataset.preset).profile)};await flushDraft();$('#modal').close();renderCreate();bindView()})}if(name==='clear-base'){S.draft.baseAssetId=null;S.draft.maskRef=null;await flushDraft();renderCreate();bindView()}if(name==='mask')await openMask();if(name==='compare')await compareImages()}
+async function action(name,origin){if(name==='guide')return openGuide(origin);if(name==='apply-suggestion')return applyPromptSuggestion();if(name==='save-idea')return saveIdea();if(name==='view-prompt')return jumpToPrompt();if(name==='first-image-replay')return replayFirstImageGuide();if(name==='first-image-skip')return closeFirstImageGuide();if(name==='first-image-example')return useFirstImageExample();if(name==='first-image-generate')return findFirstImageGenerate();if(name==='moon-setup')return openMoonSetup();if(name==='refresh-destination')return refreshDestination();if(name==='generate-image')return submitStudioJob(JOB_KIND);if(name==='import-image')return chooseResultImage(origin);if(name==='review-brief')return openBriefReview(origin);if(name==='check-generation-status')return checkGenerationStatus();if(name==='changelog')return openChangelog(origin);if(name==='new-project')openNewProject(origin);if(name==='save-profile'){collect();await flushDraft();await saveProfile();toast('Project look saved.')}if(name==='apply-profile'){if(!project().profile)return toast('Save a project look first');collect();S.draft={...S.draft,...structuredClone(project().profile)};await flushDraft();renderCreate();bindView();toast('Project look applied')}if(name==='save-preset'){collect();openModal('Save a preset','<form class="dialog-form" id="presetForm"><label for="presetName">Preset name</label><input class="input" id="presetName" maxlength="70" required enterkeyhint="done" placeholder="Warm editorial portraits"><button class="primary" id="savePreset">Save preset</button></form>');$('#presetName').focus();$('#presetForm').onsubmit=async e=>{e.preventDefault();try{const name=$('#presetName').value.trim();if(!name)return;await savePreset(name);$('#modal').close();toast('Preset saved')}catch(e){noticeError(e)}}}if(name==='presets'){openModal('Your presets',S.presets.length?S.presets.map(p=>'<button class="full" style="margin-bottom:8px" data-preset="'+esc(p.id)+'">'+esc(p.name)+'</button>').join(''):'<p class="muted">Save a preset from Fine-tune to use it again here.</p>');$$('[data-preset]').forEach(b=>b.onclick=async()=>{collect();S.draft={...S.draft,...structuredClone(S.presets.find(p=>p.id===b.dataset.preset).profile)};await flushDraft();$('#modal').close();renderCreate();bindView()})}if(name==='clear-base'){S.draft.baseAssetId=null;S.draft.maskRef=null;await flushDraft();renderCreate();bindView()}if(name==='mask')await openMask();if(name==='compare')await compareImages()}
 function profileOf(d){const p=structuredClone(d);for(const k of ['prompt','notes','baseAssetId','maskRef','change','sceneIdeaLines'])delete p[k];return p}
 let projectCreation=null;
 function openNewProject(origin){
@@ -1352,6 +1462,7 @@ async function submitNewProject(entry){
  const nameField=$('#projectName'),status=$('#projectSaveStatus'),button=$('#saveProject'),cancel=$('#cancelNewProject');
  const name=nameField.value.trim();
  if(!name){status.textContent='Enter a project name.';nameField.focus();return}
+ if(!canCommitWorkspace()){status.textContent='Update Orbit to create a project. You can still open your existing projects.';return}
  entry.name=name;
  entry.busy=true;
  button.disabled=true;cancel.disabled=true;nameField.readOnly=true;
@@ -1482,16 +1593,18 @@ function openGuide(origin){
  guideOrigin=origin;
  openModal('How to use Pixel & Light',
   '<ol class="guide-steps">'+
-  '<li><strong>Start or continue.</strong><p>In Projects, choose New project, enter a name and choose Create project. If you see Start an image, use it to open the starter draft. Continue project returns you to the last saved place. Use Archived to restore a project.</p></li>'+
+  '<li><strong>Start or continue.</strong><p>Choose Start an image in Projects to open a draft in Personal studio. To keep your work in a separate project, choose New project, enter a name and choose Create project. Continue project returns to the last saved place. Use Archived to restore a project.</p></li>'+
   '<li><strong>Build a draft.</strong><p>Write a prompt in Draft. Use Ideas and suggested looks for starting points, and Look, shape and intended use for styles and output presets. In References &amp; notes, add notes and up to four images, then choose each image’s role. If an approved profile photo is linked to this project, you can turn on Use my linked profile photo.</p></li>'+
   '<li><strong>Save or get feedback.</strong><p>Choose Save draft to finish saving your edits and place before leaving. Improve brief opens a review. It sends nothing until you choose Improve with Moon. When Projects shows Revised brief ready, choose View revision, then Apply revised prompt or Keep my draft.</p></li>'+
-  '<li><strong>Generate.</strong><p>Choose Generate in Draft to skip review and open Results with a Pending request. Confirm if Orbit asks. To choose a Moon, use Jobs go to in Orbit’s app header when available. Orbit tries your chosen Moon first and can fall back to your main Moon.</p></li>'+
+  '<li><strong>Generate.</strong><p>Choose Generate in Draft. If Orbit asks “Send it?”, choose OK to send or Cancel to keep your draft. Results shows the request while your Moon works. Your main Moon receives jobs by default. For help choosing a Moon with image tools, go to Settings &amp; Help → Moon setup.</p></li>'+
   '<li><strong>Find the image.</strong><p>Open Results to track progress, see a failure or open the finished image. New images also appear on their project in Projects with View image. In Library, choose All projects to browse across projects. Use Import image in Results to add an existing PNG, JPEG or WebP.</p></li>'+
   '<li><strong>Export.</strong><p>Open an image and choose Export image. Orbit shows the available save destinations, such as Photos or Files. The original is used when available. If an older result offers a display copy, the viewer labels it. When a sized copy is available, Export a sized copy crops and resizes a separate file.</p></li>'+
   '</ol><p class="help">Settings &amp; Help also contains Changelog and storage information. Choose Back to Projects to return to your work. If a HEIC reference cannot open, try a JPEG or PNG.</p>','guide');
  $('#closeModal').focus({preventScroll:true});
 }
 const RECENT_RELEASE_NOTES=[
+ {version:'Build v45 · Guided first image',date:'4 December 2026',changes:[['First run','The guide starts with Moon setup, then follows your prompt to Results. Replay it from Settings & Help.']]},
+ {version:'Build v44 · First image and Moon setup',date:'4 December 2026',changes:[['Projects','First-time users see where to start a draft, make a separate project and find Results.'],['Moon setup','See the current job destination and how to create or choose a Moon in Orbit.']]},
  {version:'Build v43 · Reference imports',date:'4 December 2026',changes:[['References','View the photo and count limits before adding a reference. The app saves the reference and draft link together on supported Orbit builds, and shows the working copy dimensions after saving.']]},
  {version:'Build v42 · Settings, help and startup',date:'4 December 2026',changes:[['Navigation','Settings & Help now opens preferences, the guide and Changelog from one place.'],['Startup','A loading message appears while Orbit opens the workspace. A failed load offers Try again.']]},
  {version:'Build v41 · Mobile layout and controls',date:'4 December 2026',changes:[['Across the app','Buttons share padding, borders and focus treatment, with clearer primary, selected and destructive states.'],['Projects and Draft','Navigation and card actions have more room. Draft actions sit directly after the draft, ahead of recent images on phones.'],['Dialogs and exports','Controls wrap at narrow widths, with scrolling content and distinct save and management actions.']]},
@@ -1889,21 +2002,29 @@ function refreshHosted(){
  return hostedRefresh;
 }
 async function refreshDestination(){
- const status=$('#moonDestination');
+ const status=$('[data-moon-destination]');
  if(!status)return;
- if(!jobsSupported()){status.textContent='This Orbit version does not expose a job destination.';return}
+ if(!jobsSupported()){status.textContent='Image jobs are unavailable in this version of Orbit. You can still save drafts.';return}
  try{
-  const route=(await orbit.capabilities()).jobs;
-  if(route?.available!==true||!route.moon)throw Error('No job destination available.');
-  status.textContent=route.moon.id==='moon'?'My main Moon · '+route.moon.name:route.moon.name;
- }catch(error){status.textContent=error.message||'Could not check the job destination.'}
+  const {jobs:route,orbs}=await orbit.capabilities();
+  if(route?.available!==true||!route.moon?.id){
+   status.textContent='Orbit didn’t report a Moon for this app. Check Moon setup before generating.';
+   return;
+  }
+  const name=route.moon.name||'Moon';
+  status.textContent='Jobs go to '+name+(route.moon.id==='moon'?' (default).':'.')+
+   (orbs?.images?.available===false?' Orbit reports that image generation isn’t available here. Check Settings → AI models in Orbit.':'');
+ }catch{status.textContent='Couldn’t check which Moon receives jobs. Use Moon setup to check again.'}
 }
-function renderGenerate(){
+function renderGenerate(issue=''){
  const button=$('#generateImage');if(!button)return;
+ const example=$('[data-action="first-image-example"]');
+ if(example)example.disabled=!!S.draft.prompt.trim();
  const pending=hostedEntries().some(x=>x.projectId===S.projectId&&requestKind(x)===JOB_KIND&&(waitingForImage(x)||x.state==='misrouted'));
  button.disabled=hostedBusy||pending||!S.draft.prompt.trim()||!jobsSupported();
- $('#generateHint').textContent=!jobsSupported()?'This version of Orbit cannot send image jobs.':
-  pending?'Check the existing request in Results.':'Generate sends your draft to the Moon selected for this app, or your main Moon by default, then opens Results.';
+ const hint=$('#generateHint'),message=issue||(!jobsSupported()?'This version of Orbit cannot send image jobs. You can still save your draft.':
+  pending?'Check the existing request in Results.':'Generate sends your draft to the Moon selected for this app, or your main Moon by default, then opens Results.');
+ if(hint.textContent!==message)hint.textContent=message;
 }
 function originatingAppId(){
  const {protocol,hostname}=window.location;
@@ -1921,11 +2042,20 @@ async function submitStudioJob(kind){
  const brief=structuredClone(S.draft);
  if(!brief.prompt.trim())return;
  hostedBusy=true;renderGenerate();renderReviewStatus();
- let entry;
+ let entry,routeIssue='';
  try{
   await flushDraft();
-  const route=(await orbit.capabilities()).jobs;
-  if(route?.available!==true||!route.moon?.id)throw Error('Orbit did not report a Moon for this app.');
+  const capabilities=await orbit.capabilities().catch(()=>null);
+  const route=capabilities?.jobs;
+  if(route?.available!==true||!route.moon?.id){
+   routeIssue='Couldn’t find a Moon for this app. Your draft is saved. Open Settings & Help → Moon setup to check the destination.';
+   if(isReview)throw Error(routeIssue);
+   return;
+  }
+  if(!isReview&&capabilities.orbs?.images?.available===false){
+   routeIssue='Orbit cannot generate images here. Your draft is saved. Check Settings → AI models in Orbit, or import an existing image from Results.';
+   return;
+  }
   if(S.projectId!==projectId||S.view!=='create')return;
   const photoKey=ownerPhotoKey(projectId);
   let ownerPhoto=null;
@@ -1951,6 +2081,7 @@ async function submitStudioJob(kind){
    return {[REQUESTS_KEY]:[...entries,entry]};
   });
   await refreshWorkspace();
+  if(!isReview&&guideActiveHere()&&firstImageGuide.projectId===projectId)firstImageGuide.requestId=entry.id;
   if(!isReview&&S.projectId===projectId)await go('results');
   else renderReviewStatus();
   try{
@@ -1968,7 +2099,7 @@ async function submitStudioJob(kind){
   await refreshWorkspace();
   renderReviewStatus();
   refreshHosted().catch(console.error);
- }finally{hostedBusy=false;renderGenerate();renderReviewStatus()}
+ }finally{hostedBusy=false;renderGenerate(routeIssue);renderReviewStatus()}
 }
 
 const REVIEW_STATES={submitting:'Review pending',queued:'Review pending',running:'Reviewing brief',unconfirmed:'Review delivery unconfirmed',
@@ -2397,19 +2528,24 @@ function refreshVisibleWorkspace(){
 }
 async function ensureInitialProject(){
  const initial=[{id:'personal',name:'Personal studio',profile:null,createdAt:new Date().toISOString()}];
- let projects=initial;
+ let projects=initial,created=false;
  if(canCommitWorkspace()){
   // Check the project key atomically. Another window may have already created a project.
   await commitHosted(['projects'],data=>{
-   if(data.projects?.length){projects=data.projects;return}
+   created=!data.projects?.length;
+   if(!created){projects=data.projects;return}
    preflight([['projects',initial]]);
    return {projects:initial};
   },'Orbit could not create the starting project.');
   CACHE.projects=projects;
   indexStorage();
  }else{
-  await writeBatch(data=>data.projects?.length?[]:[['projects',initial]]);
+  await writeBatch(data=>{
+   created=!data.projects?.length;
+   return created?[['projects',initial]]:[];
+  });
  }
+ return created;
 }
 let startupLoading=false,workspaceBound=false;
 async function init(){
@@ -2425,7 +2561,10 @@ async function init(){
   fitStudioViewport();
   CACHE=await orbit.data.all()||{};
   indexStorage();
-  if(!CACHE.projects?.length)await ensureInitialProject();
+  if(!CACHE.projects?.length){
+   const fresh=!Object.keys(CACHE).length;
+   if(await ensureInitialProject()&&fresh)firstImageGuide={};
+  }
   for(const key of ['projects','assets','jobs','presets'])S[key]=await read(key)||[];
   S.view='projects';
   selectActiveProject(CACHE.lastProject);
@@ -2442,7 +2581,9 @@ async function init(){
  }finally{startupLoading=false}
  delete main.dataset.startup;
  view.removeAttribute('aria-busy');
- if(refocus)$('#projectsHeading')?.focus({preventScroll:true});
+ const intro=firstImageGuide&&$('#firstRunTitle');
+ if(intro)intro.focus({preventScroll:true});
+ else if(refocus)$('#projectsHeading')?.focus({preventScroll:true});
  if(!workspaceBound){
   if(typeof orbit.data.onKeys==='function')orbit.data.onKeys(refreshVisibleWorkspace);
   else orbit.onChange(refreshVisibleWorkspace);
